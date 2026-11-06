@@ -29,6 +29,15 @@
         .call-btn:active { background-color: #218838; }
         
         .common-notice { background: #e9ecef; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; line-height: 1.6; }
+
+        /* 관세청 직원검색 자동수집 데이터 병행 표시 */
+        .official-hint { font-size: 12px; color: #c0392b; margin-top: 3px; }
+        .official-section { margin-top: 24px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow: hidden; display: none; }
+        .official-section.active { display: block; }
+        .official-title { background: #5a6b7c; color: white; padding: 12px 15px; font-size: 15px; font-weight: bold; }
+        .official-dept { font-size: 12px; color: #888; margin-bottom: 2px; }
+        .official-more { padding: 10px 15px; font-size: 13px; color: #666; text-align: center; }
+        .official-more:empty { display: none; }
     </style>
 </head>
 <body>
@@ -48,6 +57,12 @@
     </div>
 
     <div id="contactDirectory"></div>
+
+    <div id="officialSection" class="official-section">
+        <div class="official-title" id="officialTitle">관세청 직원검색</div>
+        <ul class="member-list active" id="officialList"></ul>
+        <div class="official-more" id="officialMore"></div>
+    </div>
 
     <script>
         // 💡 여기에 부서와 직원 데이터를 수시로 업데이트하시면 됩니다.
@@ -835,11 +850,40 @@
             }
         ];
 
+        // 관세청 홈페이지 직원검색을 매일 자동수집하는 외부 데이터 (a90894048-creator/customs-staff-search)
+        // 행 형식: [세관코드, 소속기관, 부서, 직위, 성명, 주요업무, 전화번호]. 성명이 빈 행은 부서·업무 행.
+        const OFFICIAL_URL = 'https://a90894048-creator.github.io/customs-staff-search/data.json';
+        const OFFICIAL_LIMIT = 100;
+        let officialRows = [];
+
+        const digits = s => String(s || '').replace(/\D/g, '');
+        const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        // 관세청 데이터에 '4817602'처럼 지역번호가 빠진 번호가 있어 한쪽이 다른 쪽으로 끝나면 같은 번호로 본다
+        const samePhone = (a, b) => a.length >= 7 && b.length >= 7 && (a.endsWith(b) || b.endsWith(a));
+
+        // 우리 부서명 → 관세청 소속기관명
+        function agencyOf(deptName) {
+            if (deptName.includes('인천공항')) return '인천공항세관';
+            if (deptName.includes('부산')) return '부산세관';
+            if (deptName.includes('인천')) return '인천세관';
+            return '';
+        }
+
+        // 같은 기관에 같은 이름이 1명만 등재돼 있고 번호가 다르면 "부서 번호"를 돌려준다 (동명이인 오탐 방지)
+        function officialMismatch(agency, name, ourPhone) {
+            const ours = digits(ourPhone);
+            if (!agency || ours.length < 7) return null;
+            const hits = officialRows.filter(r => r[1] === agency && r[4] === name && digits(r[6]));
+            if (hits.length !== 1) return null;
+            return samePhone(ours, digits(hits[0][6])) ? null : `${hits[0][2]} ${hits[0][6]}`;
+        }
+
         const directory = document.getElementById('contactDirectory');
 
         function renderDirectory() {
             directory.innerHTML = '';
             customsData.forEach((dept, index) => {
+                const agency = agencyOf(dept.deptName);
                 const deptDiv = document.createElement('div');
                 deptDiv.className = 'department';
                 
@@ -858,6 +902,9 @@
                     const fullPhone = dept.prefix + member.ext;
                     const li = document.createElement('li');
                     li.className = 'member-item';
+                    li.dataset.agency = agency;
+                    li.dataset.name = member.name;
+                    li.dataset.phone = fullPhone;
                     li.innerHTML = `
                         <div class="member-info">
                             <span class="member-name">${member.name}</span>
@@ -919,10 +966,68 @@
                     dept.style.display = 'none';
                 }
             });
+
+            renderOfficial(searchText);
+        }
+
+        // 관세청 데이터에서 검색어와 맞는 행을 우리 결과 아래에 표시 (검색어가 있을 때만)
+        function renderOfficial(searchText) {
+            const section = document.getElementById('officialSection');
+            if (!searchText || officialRows.length === 0) { section.classList.remove('active'); return; }
+
+            const searchDigits = digits(searchText);
+            const hits = officialRows.filter(r =>
+                r.slice(1).join(' ').toLowerCase().includes(searchText) ||
+                (searchDigits.length >= 3 && digits(r[6]).includes(searchDigits))
+            );
+
+            document.getElementById('officialList').innerHTML = hits.slice(0, OFFICIAL_LIMIT).map(r => {
+                const tel = digits(r[6]);
+                return `
+                    <li class="member-item">
+                        <div class="member-info">
+                            <span class="official-dept">${esc(r[1])} ${esc(r[2])}</span>
+                            <span class="member-name">${esc(r[4]) || '(부서·업무)'}${r[3] ? ' ' + esc(r[3]) : ''}</span>
+                            <span class="member-role">${esc(r[5])}${r[6] ? ' (' + esc(r[6]) + ')' : ''}</span>
+                        </div>
+                        ${tel ? `<a href="tel:${tel}" class="call-btn">통화</a>` : ''}
+                    </li>`;
+            }).join('');
+
+            const more = document.getElementById('officialMore');
+            if (hits.length === 0) more.textContent = '관세청 데이터에 검색 결과가 없습니다.';
+            else if (hits.length > OFFICIAL_LIMIT) more.textContent = `외 ${hits.length - OFFICIAL_LIMIT}건 — 검색어를 더 입력하세요`;
+            else more.textContent = '';
+            section.classList.add('active');
+        }
+
+        // 우리 직원 항목 중 관세청 등재 번호와 다른 경우 힌트를 붙인다 (재렌더하지 않고 기존 DOM에 추가)
+        function applyOfficialHints() {
+            document.querySelectorAll('.member-item[data-name]').forEach(li => {
+                const mismatch = officialMismatch(li.dataset.agency, li.dataset.name, li.dataset.phone);
+                if (!mismatch) return;
+                const span = document.createElement('span');
+                span.className = 'official-hint';
+                span.textContent = `관세청 등재: ${mismatch}`;
+                li.querySelector('.member-info').appendChild(span);
+            });
         }
 
         // 초기 렌더링
         renderDirectory();
+
+        // 관세청 데이터 불러오기 (실패하면 좌석배치도만 표시)
+        fetch(OFFICIAL_URL)
+            .then(r => r.json())
+            .then(d => {
+                officialRows = d.rows;
+                const dt = new Date(d.updated);
+                document.getElementById('officialTitle').textContent =
+                    `관세청 직원검색 (${dt.getFullYear()}.${dt.getMonth() + 1}.${dt.getDate()} 기준, 자동수집)`;
+                applyOfficialHints();
+                filterContacts();
+            })
+            .catch(e => console.warn('관세청 데이터 불러오기 실패', e));
     </script>
 </body>
 </html>
