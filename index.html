@@ -30,6 +30,18 @@
         
         .common-notice { background: #e9ecef; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; line-height: 1.6; }
 
+        /* 세관 단위 그룹 (첫 화면) */
+        .office { margin-bottom: 14px; }
+        .office-title { background: #00315c; color: white; padding: 16px; font-size: 20px; font-weight: bold; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .office-title::after { content: '▼'; font-size: 14px; }
+        .office-title.active::after { content: '▲'; }
+        .office-count { font-size: 13px; font-weight: normal; opacity: 0.8; margin-left: 6px; }
+        .office-body { display: none; padding: 10px 0 0 8px; margin-left: 6px; border-left: 3px solid #00315c; }
+        .office-body.active { display: block; }
+        .office-body .dept-title { background: #3a7bbf; font-size: 16px; padding: 12px 15px; }
+        .dept-note { display: block; font-size: 12px; font-weight: normal; opacity: 0.85; margin-top: 2px; }
+        .dept-updated { margin-left: auto; margin-right: 10px; font-size: 11px; font-weight: normal; opacity: 0.85; white-space: nowrap; }
+
         /* 관세청 직원검색 자동수집 데이터 병행 표시 */
         .official-hint { font-size: 12px; color: #c0392b; margin-top: 3px; }
         .official-section { margin-top: 24px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow: hidden; display: none; }
@@ -66,9 +78,13 @@
 
     <script>
         // 💡 여기에 부서와 직원 데이터를 수시로 업데이트하시면 됩니다.
+        // office: 첫 화면에서 묶이는 세관 이름 (인천세관 / 인천공항세관 / 부산세관). 새 부서를 넣을 때 꼭 적어 주세요.
+        // updated: 그 부서 명단을 마지막으로 고친 날짜 (YYYY-MM-DD). 명단을 바꾸면 같이 고쳐 주세요.
         const customsData = [
           {
                 deptName: "수입통관1과 (인천공항, FAX 032-722-3841, 2026-10-02 기준)",
+                office: "인천공항세관",
+                updated: "2026-10-23",
                 prefix: "032-722-",
                 members: [
                     { name: "임채열", role: "과장", ext: "4210" },
@@ -113,6 +129,8 @@
             },
             {
                 deptName: "수입통관2과 (인천공항, FAX 032-722-3842)",
+                office: "인천공항세관",
+                updated: "2026-10-23",
                 prefix: "032-722-",
                 members: [
                     { name: "박재호", role: "과장", ext: "번호확인요망" },
@@ -141,6 +159,8 @@
             },
             {
                 deptName: "인천공항수출통관과 (수출입통관국, 대표 032-722-4191, FAX 032-722-3843)",
+                office: "인천공항세관",
+                updated: "2026-09-03",
                 prefix: "032-722-",
                 members: [
                     { name: "최진희", role: "수출통관과장", ext: "4190" },
@@ -159,6 +179,8 @@
             },
             {
                 deptName: "인천공항심사정보과 (수출입통관국, 대표 032-722-4372, FAX 032-722-3828, 2026.5.15. 기준)",
+                office: "인천공항세관",
+                updated: "2026-09-03",
                 prefix: "032-722-",
                 members: [
                     { name: "권종원", role: "심사정보과장 (5급)", ext: "4340" },
@@ -197,6 +219,8 @@
             },
             {
                 deptName: "인천공항수출입물류과 (통관감시국, FAX 032-722-3851, 2026.6.17. 기준)",
+                office: "인천공항세관",
+                updated: "2026-09-03",
                 prefix: "032-722-",
                 members: [
                     { name: "남동수", role: "수출입물류과장 (5급)", ext: "4105" },
@@ -231,6 +255,8 @@
             },
             {
                 deptName: "인천공항우편통관과 (국제우편세관, FAX 032-722-3814, 2026.5.18. 기준)",
+                office: "인천공항세관",
+                updated: "2026-09-03",
                 prefix: "032-720-",
                 members: [
                     { name: "설동문", role: "통관과장", ext: "7420" },
@@ -268,6 +294,8 @@
                 ]
             },{
                 deptName: "인천공항특송통관1과 (특송통관국, 특송물류센터 4층)",
+                office: "인천공항세관",
+                updated: "2026-09-03",
                 prefix: "032-723-",
                 members: [
                     { name: "이재훈", role: "특송통관1과장 (업무총괄)", ext: "4800" },
@@ -322,6 +350,8 @@
             },
             {
                 deptName: "인천공항특송통관2과 (특송통관국)",
+                office: "인천공항세관",
+                updated: "2026-09-03",
                 prefix: "032-723-",
                 members: [
                     { name: "안필환", role: "특송통관2과장", ext: "5200" },
@@ -363,6 +393,8 @@
             },
             {
                 deptName: "인천공항특송통관3과 (특송통관국, 2026.7.27. 기준)",
+                office: "인천공항세관",
+                updated: "2026-09-03",
                 prefix: "032-723-",
                 members: [
                     { name: "한혜진", role: "특송통관3과장", ext: "5240" },
@@ -401,77 +433,82 @@
                     { name: "이소현", role: "5계", ext: "5275" }
                 ]
             },{
-                deptName: "수입통관1과 (인천항)",
+                deptName: "수입통관1과 (인천항, 2026-12-02 기준)",
+                office: "인천세관",
+                updated: "2026-12-09",
                 prefix: "032-452-",
                 members: [
                     { name: "박정우", role: "과장", ext: "3240" },
-                    { name: "성창열", role: "1계 주무", ext: "3251" },
-                    { name: "양형석", role: "1계 (근무배치)", ext: "3545" },
-                    { name: "조은지", role: "1계 (보세구역관리)", ext: "3249" },
-                    { name: "김대수", role: "1계 (서무/회계)", ext: "3188" },
-                    { name: "최민호", role: "1계 (성과관리)", ext: "3255" },
-                    { name: "김광수", role: "1계 (감사)", ext: "3533" },
-                    { name: "박미아", role: "2계 주무", ext: "3259" },
-                    { name: "김재근", role: "2계 (위험관리총괄)", ext: "3519" },
-                    { name: "최연욱", role: "2계 (재수출)", ext: "3248" },
-                    { name: "김시현", role: "2계 (재수출이행)", ext: "3186" },
-                    { name: "천경학", role: "2계 (과징금)", ext: "3530" },
-                    { name: "조윤희", role: "2계 (SOFA)", ext: "3574" },
-                    { name: "신경택", role: "3계 주무", ext: "3252" },
-                    { name: "이지윤", role: "3계 (개별소비세)", ext: "3292" },
-                    { name: "정진혁", role: "3계 (공매예가)", ext: "3245" },
-                    { name: "심은아", role: "3계 (쟁송)", ext: "3294" },
-                    { name: "조성진", role: "3계 (통고처분)", ext: "3531" },
-                    { name: "김기환", role: "4계 주무", ext: "3532" },
-                    { name: "정미경", role: "4계 (정보분석)", ext: "3243" },
-                    { name: "최범선", role: "4계 (민원)", ext: "3243" },
-                    { name: "윤수현", role: "4계 (까르네)", ext: "3538" },
-                    { name: "최종원", role: "4계 (제증명)", ext: "3244" },
-                    { name: "김지윤", role: "4계 (지재권)", ext: "3168" },
-                    { name: "한재일", role: "4계 (방사능 관리)", ext: "3536" }
+                    { name: "성창열", role: "1계 주무 (6급)", ext: "3251" },
+                    { name: "김광수", role: "1계 (감사, 6급)", ext: "3533" },
+                    { name: "최민호", role: "1계 (성과관리, 7급)", ext: "3255" },
+                    { name: "김시현", role: "1계 (7급)", ext: "3186" },
+                    { name: "조은지", role: "1계 (보세구역관리, 8급)", ext: "3249" },
+                    { name: "김대수", role: "1계 (서무/회계, 운전9급)", ext: "3188" },
+                    { name: "박미아", role: "2계 주무 (6급)", ext: "3259" },
+                    { name: "김재근", role: "2계 (위험관리총괄, 6급)", ext: "3519" },
+                    { name: "최연욱", role: "2계 (재수출, 6급)", ext: "3292" },
+                    { name: "최범선", role: "2계 (6급)", ext: "3248" },
+                    { name: "송지영", role: "2계 (7급)", ext: "3545" },
+                    { name: "천경학", role: "2계 (과징금, 7급)", ext: "3530" },
+                    { name: "신경택", role: "3계 주무 (6급)", ext: "3252" },
+                    { name: "심은아", role: "3계 (쟁송, 6급)", ext: "3294" },
+                    { name: "조성진", role: "3계 (통고처분, 7급)", ext: "3531" },
+                    { name: "이지윤", role: "3계 (개별소비세, 7급)", ext: "3574" },
+                    { name: "주예린", role: "3계 (9급)", ext: "3245" },
+                    { name: "김기환", role: "4계 주무 (6급)", ext: "3532" },
+                    { name: "정미경", role: "4계 (정보분석, 6급)", ext: "3243" },
+                    { name: "윤수현", role: "4계 (까르네, 7급)", ext: "3538" },
+                    { name: "김지윤", role: "4계 (지재권, 7급)", ext: "3168" },
+                    { name: "조윤희", role: "4계 (7급)", ext: "3253" },
+                    { name: "한재일", role: "4계 (방사능 관리, 공업6급)", ext: "3536" }
                 ]
             },
             {
-                deptName: "수입통관2과 (인천항)",
+                deptName: "수입통관2과 (인천항, 2026-12-02 기준)",
+                office: "인천세관",
+                updated: "2026-12-09",
                 prefix: "032-452-",
                 members: [
                     { name: "김학렬", role: "과장", ext: "3280" },
-                    { name: "김상수", role: "1계 주무", ext: "3288" },
-                    { name: "박설희", role: "1계 (서무)", ext: "3269" },
-                    { name: "우동완", role: "1계 (통계)", ext: "3527" },
-                    { name: "윤민호", role: "1계 (기획)", ext: "3287" },
-                    { name: "정현석", role: "1계 (성과)", ext: "3293" },
-                    { name: "문현준", role: "2계 주무", ext: "3319" },
-                    { name: "정은찬", role: "회계", ext: "3371" },
-                    { name: "유지헌", role: "2계 (차량)", ext: "3528" },
-                    { name: "김일균", role: "2계 (취하, 각하)", ext: "3257" },
-                    { name: "강민경", role: "2계 (재수출추징)", ext: "3283" },
-                    { name: "김금순", role: "2계 (감사)", ext: "3267" },
-                    { name: "윤준수", role: "2계 (재수출안내)", ext: "3262" },
-                    { name: "전병도", role: "3계 주무", ext: "3238" },
-                    { name: "김혜미", role: "3계 (제증명)", ext: "3523" },
-                    { name: "김세은", role: "3계 (과징금)", ext: "3516" },
-                    { name: "박세창", role: "3계 (통고처분)", ext: "3268" },
-                    { name: "윤미순", role: "3계 (지식재산권)", ext: "3567" },
-                    { name: "박병구", role: "4계 주무", ext: "3264" },
-                    { name: "최지원", role: "4계 (기록물)", ext: "3265" },
-                    { name: "김민지", role: "4계 (장비, 분석물품)", ext: "3517" },
-                    { name: "한주석", role: "4계 (개소세, 까르네)", ext: "3284" },
-                    { name: "조소현", role: "4계 (체화)", ext: "3285" },
-                    { name: "조성일", role: "4계 (민원)", ext: "3266" }
+                    { name: "김상수", role: "1계 주무 (6급)", ext: "3288" },
+                    { name: "윤민호", role: "1계 (기획, 6급)", ext: "3287" },
+                    { name: "정현석", role: "1계 (성과, 7급)", ext: "3293" },
+                    { name: "우동완", role: "1계 (통계, 7급)", ext: "3527" },
+                    { name: "박설희", role: "1계 (서무, 8급)", ext: "3269" },
+                    { name: "유지헌", role: "1계 (9급)", ext: "3528" },
+                    { name: "문현준", role: "2계 주무 (6급)", ext: "3319" },
+                    { name: "김금순", role: "2계 (감사, 6급)", ext: "3267" },
+                    { name: "윤준수", role: "2계 (재수출안내, 7급)", ext: "3262" },
+                    { name: "강민경", role: "2계 (재수출추징, 7급)", ext: "3283" },
+                    { name: "김태관", role: "2계 (7급)", ext: "3257" },
+                    { name: "정은찬", role: "2계 (회계, 8급)", ext: "3371" },
+                    { name: "전병도", role: "3계 주무 (6급)", ext: "3238" },
+                    { name: "윤미순", role: "3계 (지식재산권, 6급)", ext: "3567" },
+                    { name: "박세창", role: "3계 (통고처분, 7급)", ext: "3268" },
+                    { name: "김세은", role: "3계 (과징금, 7급)", ext: "3516" },
+                    { name: "김혜미", role: "3계 (제증명, 8급)", ext: "3523" },
+                    { name: "박병구", role: "4계 주무 (6급)", ext: "3264" },
+                    { name: "조성일", role: "4계 (민원, 6급)", ext: "3266" },
+                    { name: "한주석", role: "4계 (개소세, 까르네, 7급)", ext: "3284" },
+                    { name: "김민지", role: "4계 (장비, 분석물품, 7급)", ext: "3517" },
+                    { name: "김수", role: "4계 (8급)", ext: "3285" },
+                    { name: "최지원", role: "4계 (기록물, 8급)", ext: "3265" }
                 ]
             },{
                 deptName: "수출통관과 (인천항)",
+                office: "인천세관",
+                updated: "2026-12-09",
                 prefix: "032-452-",
                 members: [
                     { name: "김수복", role: "수출통관과장", ext: "3220" },
                     { name: "김지혜", role: "수출 1계 주무", ext: "3237" },
                     { name: "박형철", role: "수출 2계 주무", ext: "3221" },
-                    { name: "백왕근", role: "서무, 회계", ext: "3224" },
+                    { name: "백왕근", role: "서무, 회계", ext: "3223" },
+                    { name: "홍진주", role: "", ext: "3224" },
                     { name: "이나현", role: "미선적, 교육", ext: "3222" },
                     { name: "박지혜", role: "성과관리, 정보분석", ext: "3296" },
                     { name: "최미진", role: "까르네, 제증명", ext: "3297" },
-                    { name: "송지영", role: "감사, 전자상거래", ext: "3223" },
                     { name: "허해무", role: "ZVB 운용", ext: "3358" },
                     { name: "장광우", role: "통고처분, 기록물", ext: "3623" },
                     { name: "김은정", role: "통고처분, 목록통관", ext: "3317" },
@@ -480,6 +517,8 @@
             },
             {
                 deptName: "심사정보과 (인천항)",
+                office: "인천세관",
+                updated: "2026-12-09",
                 prefix: "032-452-",
                 members: [
                     { name: "김민세", role: "과장", ext: "3350" },
@@ -496,35 +535,92 @@
                     { name: "김양현", role: "FTA 사후적용 심사, 수입신고정정, 세금계산서", ext: "3049" },
                     { name: "김하영", role: "담보, 공매대금, 정부보관금, 월납업체", ext: "3321" },
                     { name: "오준용", role: "징수주무, 환급사후심사, 소요량 업무, 체납", ext: "3697" },
-                    { name: "장희선", role: "환급 지급, 제증명발급, 환급계좌신청", ext: "3325" }
+                    { name: "장희선", role: "환급 지급, 제증명발급, 환급계좌신청", ext: "3325" },
+                    { name: "박소연", role: "", ext: "3691" }
                 ]
             },{
-                deptName: "신항통관과 (인천공항세관, FAX 032-722-3940)",
-                prefix: "032-722-",
+                deptName: "신항통관과 (인천세관, FAX 032-722-3940, 2026-12-02 기준)",
+                office: "인천세관",
+                updated: "2026-12-09",
+                prefix: "032-452-",
                 members: [
                     { name: "주성렬", role: "과장", ext: "3650" },
-                    { name: "변원정", role: "수입1주무", ext: "3668" },
-                    { name: "최시은", role: "수입1계 (수입통관)", ext: "3665" },
-                    { name: "민경실", role: "수입1계 (수입통관)", ext: "3662" },
-                    { name: "김현규", role: "수입1계 (수입통관)", ext: "3667" },
-                    { name: "조정윤", role: "수입1계 (수입통관)", ext: "3666" },
-                    { name: "박영옥", role: "수입2주무", ext: "3690" },
-                    { name: "신효정", role: "수입2계 (수입통관·재수출이행등록·사전안내·추징)", ext: "3661" },
-                    { name: "오소정", role: "수입2계 (수입통관, ATA까르네)", ext: "3660" },
-                    { name: "박세현", role: "수입2계 (수입통관, 재수출기간연장)", ext: "3670" },
-                    { name: "양윤선", role: "수입2계 (수입통관, 민원)", ext: "3663" },
-                    { name: "양일분", role: "화물·수출주무", ext: "3651" },
-                    { name: "이정준", role: "화물·수출계 (수출통관, ATA까르네)", ext: "3655" },
-                    { name: "권아람", role: "화물·수출계 (수출통관)", ext: "3652" },
-                    { name: "김지은", role: "화물·수출계 (수출통관)", ext: "3656" },
-                    { name: "권현진", role: "화물·수출계 (수출통관)", ext: "3654" },
-                    { name: "이주희", role: "화물·수출계 (보세화물)", ext: "3653" },
-                    { name: "조우석", role: "화물·수출계 (협업검사 지원)", ext: "3658" },
-                    { name: "김진호", role: "화물·수출계 (ZBV운용, 폐기입회)", ext: "3659" }
+                    { name: "변원정", role: "수입1계 주무 (6급)", ext: "3668" },
+                    { name: "최시은", role: "수입1계 (수입통관, 7급)", ext: "3665" },
+                    { name: "민경실", role: "수입1계 (수입통관, 7급)", ext: "3662" },
+                    { name: "조정윤", role: "수입1계 (수입통관, 7급)", ext: "3666" },
+                    { name: "김현규", role: "수입1계 (수입통관, 8급)", ext: "3667" },
+                    { name: "박영옥", role: "수입2계 주무 (6급)", ext: "3690" },
+                    { name: "양윤선", role: "수입2계 (수입통관, 민원, 7급)", ext: "3663" },
+                    { name: "김미라", role: "수입2계 (8급)", ext: "3661" },
+                    { name: "박세현", role: "수입2계 (수입통관, 재수출기간연장, 8급)", ext: "3670" },
+                    { name: "오세정", role: "수입2계 (수입통관, ATA까르네, 8급)", ext: "3660" },
+                    { name: "양일분", role: "화물·수출계 주무 (6급)", ext: "3651" },
+                    { name: "이주희", role: "화물·수출계 (보세화물, 6급)", ext: "3654" },
+                    { name: "권현진", role: "화물·수출계 (수출통관, 7급)", ext: "3653" },
+                    { name: "이정준", role: "화물·수출계 (수출통관, ATA까르네, 8급)", ext: "3655" },
+                    { name: "권아람", role: "화물·수출계 (수출통관, 8급)", ext: "3652" },
+                    { name: "김지은", role: "화물·수출계 (수출통관, 8급)", ext: "3656" },
+                    { name: "김학겸", role: "화물·수출계 (운전9급)", ext: "3659" }
+                ]
+            },
+            {
+                deptName: "화물검사과 (인천세관, 2026-12-02 기준)",
+                office: "인천세관",
+                updated: "2026-12-09",
+                prefix: "032-454-",
+                members: [
+                    { name: "안지현", role: "검사1계 (6급)", ext: "2011" },
+                    { name: "최은우", role: "검사1계 (7급)", ext: "2012" },
+                    { name: "박미옥", role: "검사1계 (7급)", ext: "2013" },
+                    { name: "김미경", role: "검사1계 (7급)", ext: "2071" },
+                    { name: "이정희", role: "검사1계 (7급)", ext: "2022" },
+                    { name: "김혜영", role: "검사1계 (7급)", ext: "2057" },
+                    { name: "이경희", role: "검사1계 (7급)", ext: "2032" },
+                    { name: "이인혜", role: "검사1계 (7급)", ext: "2017" },
+                    { name: "김예연", role: "검사1계 (7급)", ext: "2026" },
+                    { name: "신창훈", role: "검사1계 (9급)", ext: "2023" },
+                    { name: "정현영", role: "검사1계 (9급)", ext: "2072" },
+                    { name: "조영미", role: "검사2계 (6급)", ext: "2028" },
+                    { name: "박향화", role: "검사2계 (6급)", ext: "2024" },
+                    { name: "김정아", role: "검사2계 (7급)", ext: "2030" },
+                    { name: "서지은", role: "검사2계 (7급)", ext: "2050" },
+                    { name: "문철주", role: "검사2계 (7급)", ext: "2025" },
+                    { name: "이현민", role: "검사2계 (8급)", ext: "2056" },
+                    { name: "손정호", role: "검사2계 (9급)", ext: "2058" },
+                    { name: "이우정", role: "검사2계 (9급)", ext: "2031" },
+                    { name: "오정섭", role: "검사3계 (6급)", ext: "2029" },
+                    { name: "김지영", role: "검사3계 (6급)", ext: "2054" },
+                    { name: "박소영", role: "검사3계 (7급)", ext: "2053" },
+                    { name: "이송이", role: "검사3계 (7급)", ext: "2052" },
+                    { name: "최경민", role: "검사3계 (7급)", ext: "2027" },
+                    { name: "김형민", role: "검사3계 (8급)", ext: "2055" },
+                    { name: "이혜경", role: "마약검사계 (6급)", ext: "2014" },
+                    { name: "오설", role: "마약검사계 (7급)", ext: "2018" },
+                    { name: "문유미", role: "마약검사계 (7급)", ext: "2033" },
+                    { name: "송수현", role: "마약검사계 (7급)", ext: "2021" },
+                    { name: "김초롱", role: "마약검사계 (7급)", ext: "2019" },
+                    { name: "최이슬", role: "마약검사계 (9급)", ext: "2049" },
+                    { name: "정예지", role: "마약검사계 (9급)", ext: "2034" }
+                ]
+            },
+            {
+                deptName: "물류감시2과 (인천세관, 반입후 검사, 2026-12-02 기준)",
+                office: "인천세관",
+                updated: "2026-12-09",
+                prefix: "032-452-",
+                members: [
+                    { name: "박인권", role: "1계 (6급)", ext: "3627" },
+                    { name: "정중원", role: "1계 (7급)", ext: "3488" },
+                    { name: "강혜나", role: "1계 (7급)", ext: "3588" },
+                    { name: "김철한", role: "1계 (7급)", ext: "3698" },
+                    { name: "오규상", role: "1계 (해수9급)", ext: "3699" }
                 ]
             },
             {
                 deptName: "원산지증명서 담당 (인천세관)",
+                office: "인천세관",
+                updated: "2026-03-16",
                 prefix: "032-452-",
                 members: [
                     { name: "조은진", role: "원산지증명서 담당", ext: "3677" },
@@ -538,6 +634,8 @@
                 ]
             },{
                 deptName: "인천공항 협업검사센터 (2026.2.2. 기준)",
+                office: "인천공항세관",
+                updated: "2026-09-03",
                 prefix: "032-722-",
                 members: [
                     { name: "김용섭", role: "센터장", ext: "4708" },
@@ -562,6 +660,8 @@
             },
             {
                 deptName: "협업검사담당 (인천세관)",
+                office: "인천세관",
+                updated: "2026-03-24",
                 prefix: "032-454-",
                 members: [
                     { name: "박봉선", role: "고용부(석면), 환경부(폐기물)", ext: "2082" },
@@ -574,6 +674,8 @@
             },
             {
                 deptName: "심사총괄과 (부산세관 심사국)",
+                office: "부산세관",
+                updated: "2026-05-08",
                 prefix: "051-620-",
                 members: [
                     { name: "오현진", role: "심사국장", ext: "6301" },
@@ -601,6 +703,8 @@
             },
             {
                 deptName: "심사1관 (부산세관 심사국)",
+                office: "부산세관",
+                updated: "2026-05-08",
                 prefix: "051-620-",
                 members: [
                     { name: "윤인철", role: "심사1관 (5급)", ext: "6330" },
@@ -626,6 +730,8 @@
             },
             {
                 deptName: "심사2관 (부산세관 심사국)",
+                office: "부산세관",
+                updated: "2026-05-08",
                 prefix: "051-620-",
                 members: [
                     { name: "안병윤", role: "심사2관 (5급)", ext: "6350" },
@@ -648,6 +754,8 @@
             },
             {
                 deptName: "자유무역협정검증과 (부산세관 심사국)",
+                office: "부산세관",
+                updated: "2026-05-08",
                 prefix: "051-620-",
                 members: [
                     { name: "한일권", role: "과장 (5급)", ext: "6630" },
@@ -664,6 +772,8 @@
             },
             {
                 deptName: "심사정보과 (부산세관 심사국)",
+                office: "부산세관",
+                updated: "2026-05-08",
                 prefix: "051-620-",
                 members: [
                     { name: "김석윤", role: "과장 (6급)", ext: "6370" },
@@ -693,6 +803,8 @@
             },
             {
                 deptName: "체납관리과 (부산세관 심사국)",
+                office: "부산세관",
+                updated: "2026-05-08",
                 prefix: "051-620-",
                 members: [
                     { name: "곽승만", role: "과장 (5급)", ext: "6390" },
@@ -710,6 +822,8 @@
             },
             {
                 deptName: "분석실 (부산세관 심사국)",
+                office: "부산세관",
+                updated: "2026-05-08",
                 prefix: "051-620-",
                 members: [
                     { name: "김영희", role: "분석실장 (5급)", ext: "6650" },
@@ -727,6 +841,8 @@
             },
             {
                 deptName: "분석관 (부산세관 심사국)",
+                office: "부산세관",
+                updated: "2026-05-08",
                 prefix: "051-620-",
                 members: [
                     { name: "김규나", role: "분석관 (5급)", ext: "6660" },
@@ -742,6 +858,8 @@
             },
             {
                 deptName: "신항수입통관1과 (부산세관, 좌석배치도상 신항통관검사1과)",
+                office: "부산세관",
+                updated: "2026-05-08",
                 prefix: "051-620-",
                 members: [
                     { name: "임종민", role: "과장", ext: "6260" },
@@ -776,6 +894,8 @@
             },
             {
                 deptName: "신항수입통관2과 (부산세관, 좌석배치도상 신항통관검사2과)",
+                office: "부산세관",
+                updated: "2026-05-08",
                 prefix: "051-620-",
                 members: [
                     { name: "김 훈", role: "과장", ext: "6560" },
@@ -797,6 +917,8 @@
             },
             {
                 deptName: "신항수출통관과 (부산세관)",
+                office: "부산세관",
+                updated: "2026-05-08",
                 prefix: "051-620-",
                 members: [
                     { name: "정용문", role: "과장 (과 업무 총괄)", ext: "6580" },
@@ -819,6 +941,8 @@
             },
             {
                 deptName: "신항통관감시과 (부산세관)",
+                office: "부산세관",
+                updated: "2026-05-08",
                 prefix: "051-620-",
                 members: [
                     { name: "신세경", role: "P/L 통관심사", ext: "6202" },
@@ -861,14 +985,6 @@
         // 관세청 데이터에 '4817602'처럼 지역번호가 빠진 번호가 있어 한쪽이 다른 쪽으로 끝나면 같은 번호로 본다
         const samePhone = (a, b) => a.length >= 7 && b.length >= 7 && (a.endsWith(b) || b.endsWith(a));
 
-        // 우리 부서명 → 관세청 소속기관명
-        function agencyOf(deptName) {
-            if (deptName.includes('인천공항')) return '인천공항세관';
-            if (deptName.includes('부산')) return '부산세관';
-            if (deptName.includes('인천')) return '인천세관';
-            return '';
-        }
-
         // 같은 기관에 같은 이름이 1명만 등재돼 있고 번호가 다르면 "부서 번호"를 돌려준다 (동명이인 오탐 방지)
         function officialMismatch(agency, name, ourPhone) {
             const ours = digits(ourPhone);
@@ -880,45 +996,86 @@
 
         const directory = document.getElementById('contactDirectory');
 
+        // 첫 화면에 보이는 세관 순서. 여기 없는 office 는 뒤에 붙는다.
+        const OFFICE_ORDER = ['인천세관', '인천공항세관', '부산세관'];
+
+        // "수입통관1과 (인천항, FAX …)" → ["수입통관1과", "인천항, FAX …"]
+        function splitDeptName(deptName) {
+            const m = deptName.match(/^(.*?)\s*\((.*)\)$/);
+            return m ? [m[1], m[2]] : [deptName, ''];
+        }
+
         function renderDirectory() {
             directory.innerHTML = '';
-            customsData.forEach((dept, index) => {
-                const agency = agencyOf(dept.deptName);
-                const deptDiv = document.createElement('div');
-                deptDiv.className = 'department';
-                
-                // 부서명 헤더
-                const deptTitle = document.createElement('div');
-                deptTitle.className = 'dept-title';
-                deptTitle.innerText = dept.deptName;
-                deptTitle.onclick = () => toggleDept(index);
-                
-                // 직원 리스트
-                const memberList = document.createElement('ul');
-                memberList.className = 'member-list';
-                memberList.id = `dept-list-${index}`;
-                
-                dept.members.forEach(member => {
-                    const fullPhone = dept.prefix + member.ext;
-                    const li = document.createElement('li');
-                    li.className = 'member-item';
-                    li.dataset.agency = agency;
-                    li.dataset.name = member.name;
-                    li.dataset.phone = fullPhone;
-                    li.innerHTML = `
-                        <div class="member-info">
-                            <span class="member-name">${member.name}</span>
-                            <span class="member-role">${member.role} (내선: ${member.ext})</span>
-                        </div>
-                        <a href="tel:${fullPhone.replace(/-/g, '')}" class="call-btn">통화</a>
-                    `;
-                    memberList.appendChild(li);
+            const offices = [...new Set([...OFFICE_ORDER, ...customsData.map(d => d.office)])];
+            let index = 0;
+
+            offices.forEach(office => {
+                const depts = customsData.filter(d => d.office === office);
+                if (depts.length === 0) return;
+
+                const officeDiv = document.createElement('div');
+                officeDiv.className = 'office';
+
+                // 세관 헤더
+                const officeTitle = document.createElement('div');
+                officeTitle.className = 'office-title';
+                officeTitle.innerHTML = `<span>${office}<span class="office-count">${depts.length}개 부서</span></span>`;
+                officeTitle.onclick = () => toggleOffice(officeTitle);
+
+                const officeBody = document.createElement('div');
+                officeBody.className = 'office-body';
+
+                depts.forEach(dept => {
+                    const deptIndex = index++;
+                    const [title, note] = splitDeptName(dept.deptName);
+                    const deptDiv = document.createElement('div');
+                    deptDiv.className = 'department';
+
+                    // 부서명 헤더
+                    const deptTitle = document.createElement('div');
+                    deptTitle.className = 'dept-title';
+                    deptTitle.innerHTML = `<span><span class="dept-name">${title}</span>${note ? `<span class="dept-note">${note}</span>` : ''}</span>`
+                        + (dept.updated ? `<span class="dept-updated">수정 ${dept.updated}</span>` : '');
+                    deptTitle.onclick = () => toggleDept(deptIndex);
+
+                    // 직원 리스트
+                    const memberList = document.createElement('ul');
+                    memberList.className = 'member-list';
+                    memberList.id = `dept-list-${deptIndex}`;
+
+                    dept.members.forEach(member => {
+                        const fullPhone = dept.prefix + member.ext;
+                        const li = document.createElement('li');
+                        li.className = 'member-item';
+                        li.dataset.agency = dept.office;
+                        li.dataset.name = member.name;
+                        li.dataset.phone = fullPhone;
+                        li.innerHTML = `
+                            <div class="member-info">
+                                <span class="member-name">${member.name}</span>
+                                <span class="member-role">${member.role} (내선: ${member.ext})</span>
+                            </div>
+                            <a href="tel:${fullPhone.replace(/-/g, '')}" class="call-btn">통화</a>
+                        `;
+                        memberList.appendChild(li);
+                    });
+
+                    deptDiv.appendChild(deptTitle);
+                    deptDiv.appendChild(memberList);
+                    officeBody.appendChild(deptDiv);
                 });
 
-                deptDiv.appendChild(deptTitle);
-                deptDiv.appendChild(memberList);
-                directory.appendChild(deptDiv);
+                officeDiv.appendChild(officeTitle);
+                officeDiv.appendChild(officeBody);
+                directory.appendChild(officeDiv);
             });
+        }
+
+        // 세관 단위 펼치기/접기
+        function toggleOffice(title) {
+            title.classList.toggle('active');
+            title.nextElementSibling.classList.toggle('active');
         }
 
         // 아코디언 메뉴 토글
@@ -952,7 +1109,7 @@
                 // 검색어가 있고 매칭되는 데이터가 있으면 목록을 펼쳐줌
                 const list = dept.querySelector('.member-list');
                 const title = dept.querySelector('.dept-title');
-                
+
                 if (searchText !== '' && hasVisibleMember) {
                     dept.style.display = 'block';
                     list.classList.add('active');
@@ -964,6 +1121,25 @@
                     members.forEach(m => m.style.display = 'flex');
                 } else {
                     dept.style.display = 'none';
+                }
+            });
+
+            // 세관 단위: 검색 중이면 보이는 부서가 있는 세관만 펼쳐서 보여주고, 검색어가 없으면 모두 접는다
+            document.querySelectorAll('.office').forEach(office => {
+                const title = office.querySelector('.office-title');
+                const body = office.querySelector('.office-body');
+                const hasVisibleDept = [...office.querySelectorAll('.department')].some(d => d.style.display !== 'none');
+
+                if (searchText === '') {
+                    office.style.display = 'block';
+                    title.classList.remove('active');
+                    body.classList.remove('active');
+                } else if (hasVisibleDept) {
+                    office.style.display = 'block';
+                    title.classList.add('active');
+                    body.classList.add('active');
+                } else {
+                    office.style.display = 'none';
                 }
             });
 
